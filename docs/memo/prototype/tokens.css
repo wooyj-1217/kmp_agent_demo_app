@@ -1,0 +1,16 @@
+:root {
+  color-scheme: light;
+  --surface: #f5f6f8;
+  --paper: #ffffff;
+  --text: #17212b;
+  --muted: #52606d;
+  --accent: #2459c4;
+  --danger: #b42318;
+  --line: #e4e7ec;
+  --selected: #e9effb;
+  --success: #27835b;
+  --space: 8px;
+  --font-body: 16px;
+  --font-title: 28px;
+  --touch: 48px;
+}

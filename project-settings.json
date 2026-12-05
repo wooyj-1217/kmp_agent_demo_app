@@ -1,0 +1,97 @@
+{
+  "implementation_targets": {
+    "status": "CONFIRMED",
+    "value": [
+      "android",
+      "ios",
+      "web"
+    ],
+    "reason": "MEMO-TECH-T1-V047의 기존 네이티브 선택을 v0.4.8 공식 answer-question으로 검증했다. 원래 T1 범위·값은 유지한다."
+  },
+  "ui_technology": {
+    "status": "CONFIRMED",
+    "value": "Kotlin Multiplatform + shared Compose Multiplatform UI",
+    "reason": "MEMO-TECH-T1-V047의 기존 네이티브 선택을 v0.4.8 공식 answer-question으로 검증했다. 원래 T1 범위·값은 유지한다."
+  },
+  "support_scope": {
+    "status": "CONFIRMED",
+    "value": "Android API 26+; iOS 16+; current desktop/mobile Chrome; macOS development host. Actual compatibility and device/browser execution must be verified.",
+    "reason": "MEMO-SUPPORT-SCOPE-V049의 실제 사용자 선택(2026-11-16, native 사용자 입력 4319/event 4320)으로 Android API 26+·iOS 16+·최신 데스크톱/모바일 Chrome 범위를 확정했다. 기존 T1의 승인에 이 최소 버전이 있었다고 주장하지 않으며 실제 호환성 검증 PASS와 구분한다."
+  },
+  "code_ownership": {
+    "status": "CONFIRMED",
+    "value": {
+      "kmp": [
+        "composeApp",
+        "shared"
+      ],
+      "android": [
+        "androidApp"
+      ],
+      "ios": [
+        "iosApp"
+      ],
+      "server": [
+        "server"
+      ],
+      "integration": [
+        "settings.gradle.kts",
+        "build.gradle.kts",
+        "gradle.properties",
+        "gradlew",
+        "gradlew.bat",
+        "gradle",
+        "tools",
+        "qa-tools",
+        "compose.yaml",
+        ".gitignore"
+      ]
+    },
+    "reason": "MEMO-TECH-T1-V047의 기존 네이티브 선택을 v0.4.8 공식 answer-question으로 검증했다. 원래 T1 범위·값은 유지한다."
+  },
+  "server_mode": {
+    "status": "CONFIRMED",
+    "value": "new",
+    "reason": "MEMO-TECH-T1-V047의 기존 네이티브 선택을 v0.4.8 공식 answer-question으로 검증했다. 원래 T1 범위·값은 유지한다."
+  },
+  "server_technology": {
+    "status": "CONFIRMED",
+    "value": "Kotlin/JVM + Ktor; shared kotlinx.serialization DTOs",
+    "reason": "MEMO-TECH-T1-V047의 기존 네이티브 선택을 v0.4.8 공식 answer-question으로 검증했다. 원래 T1 범위·값은 유지한다."
+  },
+  "database": {
+    "status": "CONFIRMED",
+    "value": {
+      "engine": "PostgreSQL + Exposed SQL DSL(JDBC) + Flyway; SQLite + SQLDelight; web SQLite image persisted in IndexedDB",
+      "location": "server PostgreSQL; Android/iOS app-private SQLite; web origin-scoped IndexedDB",
+      "role": "server authoritative synchronized state; client durable cache and pending local edits"
+    },
+    "reason": "MEMO-TECH-T1-V047의 기존 네이티브 선택을 v0.4.8 공식 answer-question으로 검증했다. 원래 T1 범위·값은 유지한다."
+  },
+  "migration_plan": {
+    "status": "CONFIRMED",
+    "value": "docs/memo/migrations.md",
+    "reason": "MEMO-TECH-T1-V047의 기존 네이티브 선택을 v0.4.8 공식 answer-question으로 검증했다. 원래 T1 범위·값은 유지한다."
+  },
+  "api_contract": {
+    "status": "CONFIRMED",
+    "value": "docs/memo/api.md",
+    "reason": "MEMO-TECH-T1-V047의 기존 네이티브 선택을 v0.4.8 공식 answer-question으로 검증했다. 원래 T1 범위·값은 유지한다.",
+    "mode": "real"
+  },
+  "policy_responsibility": {
+    "status": "CONFIRMED",
+    "value": "docs/memo/api.md",
+    "reason": "MEMO-TECH-T1-V047의 기존 네이티브 선택을 v0.4.8 공식 answer-question으로 검증했다. 원래 T1 범위·값은 유지한다."
+  },
+  "runbook": {
+    "status": "CONFIRMED",
+    "value": "docs/memo/runbook.md",
+    "reason": "MEMO-TECH-T1-V047의 기존 네이티브 선택을 v0.4.8 공식 answer-question으로 검증했다. 원래 T1 범위·값은 유지한다."
+  },
+  "integration_acceptance": {
+    "status": "CONFIRMED",
+    "value": "docs/memo/acceptance.md",
+    "reason": "MEMO-TECH-T1-V047의 기존 네이티브 선택을 v0.4.8 공식 answer-question으로 검증했다. 원래 T1 범위·값은 유지한다."
+  }
+}

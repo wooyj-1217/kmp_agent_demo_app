@@ -1,0 +1,809 @@
+{
+  "schema_version": 1,
+  "scope": "PRODUCT",
+  "purpose": "기존 승인된 지원 범위·목록 UX·T2 출처 및 진입 동작의 누락된 문서 연결만 정정한다. 제품 정책·앱 코드·DB·명령은 유지한다. 기존 기획의 저장 순서·서버 단절·로컬 쓰기 실패/복구 추적을 보완한다.",
+  "sources": [
+    {
+      "id": "ORIGINAL",
+      "kind": "USER_ORIGINAL",
+      "path": "docs/memo/decisions.md",
+      "anchor": "사용자 요청·플랫폼 선택·기획안 v1 선택",
+      "sha256": "17eb8941ddf716bdc9d2650c5a75a08a360fad848be94b3b61057f916940f2bd"
+    },
+    {
+      "id": "DESIGN-ORIGINAL",
+      "kind": "USER_ORIGINAL",
+      "path": "docs/memo/design-choice.md",
+      "anchor": "목록/상세 피드백·A 방향 선택·v0.4.6 업데이트 요청",
+      "sha256": "99620a4909987a58399e839e40ea300467da260a50e92c5069cc32b9e2c44171"
+    },
+    {
+      "id": "TECH",
+      "kind": "APPROVED_REQUIREMENTS",
+      "path": "docs/guard-inputs/memo-web-entry-t2-proposal.json",
+      "anchor": "development_constraints; proposed_change; preserved",
+      "sha256": "7a596227686de5cbfea1a190d92347cde9a57d640e70c8785c80aee319c33a81",
+      "approval": {
+        "source": "T2-ORIGINAL",
+        "anchor": "T2 선택 원문; 기존 승인과 제안의 연결; MEMO-WEB-ENTRY-T2",
+        "approved_sha256": "7a596227686de5cbfea1a190d92347cde9a57d640e70c8785c80aee319c33a81"
+      }
+    },
+    {
+      "id": "DERIVED",
+      "kind": "AGENT_DERIVED",
+      "path": "docs/memo/runbook.md",
+      "anchor": "원본 요구와 기술 정책 대응 및 실행 순서",
+      "sha256": "4b5593411250d9a064f81a1dfc06135d86901e176bca78bf5a6138e2b007c477"
+    },
+    {
+      "id": "SUPPORT-ORIGINAL",
+      "kind": "USER_ORIGINAL",
+      "path": "docs/memo/approved-support-source.md",
+      "anchor": "플랫폼 원문; 지원 범위 확정 원문; 선택한 질문의 범위와 검증 위치",
+      "sha256": "73a43236d4a381c6dddc053ade7a2c3e6a402cfd328248115361d09723fcc595"
+    },
+    {
+      "id": "T2-ORIGINAL",
+      "kind": "USER_ORIGINAL",
+      "path": "docs/memo/approved-t2-source.md",
+      "anchor": "T2 선택 원문; 기존 승인과 제안의 연결",
+      "sha256": "fd3498dda7e88b60140e6089eedf9a25793fc7ecb994cc1c61643718f4729b29"
+    },
+    {
+      "id": "DERIVED-REPAIR",
+      "kind": "AGENT_DERIVED",
+      "path": "docs/memo/canonical-repair-proposal.md",
+      "anchor": "PLATFORMS; DESIGN; TECHNOLOGY",
+      "sha256": "2b541031dd0b65ef6806a5539eadb435d5ba9139ba6831dd4532c81f0b3521ed"
+    },
+    {
+      "id": "DERIVED-POLICY",
+      "kind": "AGENT_DERIVED",
+      "path": "docs/memo/requirements.md",
+      "sha256": "d5d84c0befcebe2ef619a28c7d0cc4f1457d67364b51a65c77e3069da26e89e9",
+      "anchor": "기획 검토 항목; 화면과 동작; AC-06; AC-11"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQUEST",
+      "source": "ORIGINAL",
+      "anchor": "사용자 요청",
+      "expected": {
+        "memo_app": true,
+        "exclude_previous_branches_and_work": true
+      }
+    },
+    {
+      "id": "PLATFORMS",
+      "source": "SUPPORT-ORIGINAL",
+      "anchor": "플랫폼 원문; 지원 범위 확정 원문; MEMO-SUPPORT-SCOPE-V049",
+      "expected": {
+        "targets": [
+          "android",
+          "ios",
+          "web"
+        ],
+        "common_logic": "KMP",
+        "common_ui": "Compose Multiplatform",
+        "server": "Ktor",
+        "support_scope": {
+          "android_min_api": 26,
+          "ios_min_major": 16,
+          "web_desktop": "current Chrome",
+          "web_mobile": "current Chrome"
+        }
+      }
+    },
+    {
+      "id": "POLICY",
+      "source": "ORIGINAL",
+      "anchor": "기획안 v1 선택",
+      "expected": {
+        "features": [
+          "create",
+          "edit",
+          "delete",
+          "search",
+          "autosave",
+          "offline_edits",
+          "sync"
+        ],
+        "workspace": "personal private token workspace",
+        "conflict": "preserve both contents using conflict/recovery copies",
+        "server_database": "PostgreSQL + Exposed SQL DSL(JDBC) + Flyway",
+        "client_database": "SQLite + SQLDelight",
+        "web_persistence": "separately verify persistent web storage; in-memory alone is insufficient",
+        "public_deployment": false,
+        "storage_flow": {
+          "reference": {
+            "path": "docs/memo/requirements.md",
+            "anchor": "화면과 동작; AC-06; AC-11",
+            "sha256": "d5d84c0befcebe2ef619a28c7d0cc4f1457d67364b51a65c77e3069da26e89e9"
+          },
+          "save_order": "입력을 먼저 기기에 저장하고 서버로 전송한다.",
+          "server_failure": "서버 오류가 나도 기기에 저장된 초안을 유지한다.",
+          "local_write_failure": {
+            "message": "기기에 저장하지 못했습니다",
+            "retain_latest_input_in_current_process": true,
+            "offer_retry": true,
+            "offer_text_copy": true,
+            "mark_saved": false,
+            "send_to_server": false,
+            "navigation": "화면 내 메모 전환·뒤로 이동은 미저장 경고와 함께 유지/다시 저장/버리고 이동 중 선택하게 한다.",
+            "recovery": "재시도 성공 후에만 영속 저장 완료와 동기화 대기로 전환한다.",
+            "browser_exit": "브라우저 닫기에는 지원되는 이탈 경고를 사용한다.",
+            "limitation": "운영체제 강제 종료·탭 강제 종료·장치 전원 차단 시 DB에 기록되지 않은 입력의 복구는 보장할 수 없으며, 이 한계를 오류 안내에 명시한다."
+          }
+        }
+      }
+    },
+    {
+      "id": "DESIGN",
+      "source": "DESIGN-ORIGINAL",
+      "anchor": "목록 가독성 지적; A 방향 선택",
+      "expected": {
+        "direction": "A",
+        "list_role": "find and select",
+        "detail_role": "read full content and edit",
+        "expand_full_body_in_list": false,
+        "list_feedback": {
+          "title_wrap_without_ellipsis": true,
+          "wrap_unbroken_titles": true,
+          "body_preview_max_lines": 2,
+          "independent_list_editor_scroll": true,
+          "search_and_count_outside_scroll": true,
+          "initial_visible_count": 20,
+          "load_more_count": 20,
+          "search_all_stored_notes": true,
+          "search_change_resets_visible_count": 20,
+          "distinguish_result_and_visible_counts": true,
+          "preserve_list_scroll_when_possible": true,
+          "new_note_scrolls_list_top": true
+        }
+      }
+    },
+    {
+      "id": "HARNESS",
+      "source": "DESIGN-ORIGINAL",
+      "anchor": "하네스 버전 업데이트 요청 원문",
+      "expected": {
+        "version": "0.4.6",
+        "installed_commit": "61ee78de586980b084e5aa178a132002002e4fb2"
+      }
+    },
+    {
+      "id": "TECHNOLOGY",
+      "source": "TECH",
+      "anchor": "development_constraints; proposed_change; preserved",
+      "expected": {
+        "development_constraints": {
+          "settings": {
+            "implementation_targets": [
+              "android",
+              "ios",
+              "web"
+            ],
+            "ui_technology": "Kotlin Multiplatform + shared Compose Multiplatform UI",
+            "database": {
+              "engine": "PostgreSQL + Exposed SQL DSL(JDBC) + Flyway; SQLite + SQLDelight; web SQLite image persisted in IndexedDB",
+              "location": "server PostgreSQL; Android/iOS app-private SQLite; web origin-scoped IndexedDB",
+              "role": "server authoritative synchronized state; client durable cache and pending local edits"
+            },
+            "server_mode": "new",
+            "code_ownership": {
+              "kmp": [
+                "composeApp",
+                "shared"
+              ],
+              "android": [
+                "androidApp"
+              ],
+              "ios": [
+                "iosApp"
+              ],
+              "server": [
+                "server"
+              ],
+              "integration": [
+                "settings.gradle.kts",
+                "build.gradle.kts",
+                "gradle.properties",
+                "gradlew",
+                "gradlew.bat",
+                "gradle",
+                "tools",
+                "qa-tools",
+                "compose.yaml",
+                ".gitignore"
+              ]
+            }
+          },
+          "ui_sharing": "shared",
+          "ui_owners": {
+            "composeApp/src/commonMain": "kmp"
+          },
+          "platform_entrypoints": {
+            "android": [
+              "androidApp/src/main/kotlin/com/yeobaek/memo/MainActivity.kt"
+            ],
+            "ios": [
+              "composeApp/src/iosMain/kotlin/com/yeobaek/memo/MainViewController.kt",
+              "iosApp/iosApp/YeobaekApp.swift"
+            ],
+            "web": [
+              "composeApp/src/jsMain/kotlin/com/yeobaek/memo/main.kt"
+            ]
+          },
+          "target_commands": {
+            "android": [
+              [
+                "rtk",
+                "proxy",
+                "sh",
+                "gradlew",
+                ":androidApp:assembleDebug",
+                ":composeApp:testDebugUnitTest"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "python3",
+                "tools/dev.py",
+                "android-smoke"
+              ]
+            ],
+            "ios": [
+              [
+                "rtk",
+                "proxy",
+                "sh",
+                "gradlew",
+                ":composeApp:iosSimulatorArm64Test"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "xcodebuild",
+                "-project",
+                "iosApp/iosApp.xcodeproj",
+                "-scheme",
+                "iosApp",
+                "-sdk",
+                "iphonesimulator",
+                "-configuration",
+                "Debug",
+                "-destination",
+                "generic/platform=iOS Simulator",
+                "CODE_SIGNING_ALLOWED=NO",
+                "build"
+              ]
+            ],
+            "web": [
+              [
+                "rtk",
+                "proxy",
+                "python3",
+                "tools/dev.py",
+                "bootstrap"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "sh",
+                "gradlew",
+                ":composeApp:jsBrowserDevelopmentExecutableDistribution",
+                ":server:test"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "node",
+                "qa-tools/browser-check.mjs",
+                "--prototype"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "node",
+                "qa-tools/browser-check.mjs",
+                "--product"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "python3",
+                "tools/dev.py",
+                "integration-smoke"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "open",
+                "docs/memo/prototype/index.html"
+              ]
+            ]
+          },
+          "source_rules": [
+            {
+              "glob": "composeApp/src/commonMain/kotlin/com/yeobaek/memo/App.kt",
+              "required_patterns": [
+                "@Composable",
+                "fun App\\("
+              ],
+              "forbidden_patterns": [
+                "WebView"
+              ]
+            },
+            {
+              "glob": "androidApp/src/main/kotlin/com/yeobaek/memo/MainActivity.kt",
+              "required_patterns": [
+                "setContent",
+                "App\\("
+              ],
+              "forbidden_patterns": [
+                "WebView"
+              ]
+            },
+            {
+              "glob": "composeApp/src/iosMain/kotlin/com/yeobaek/memo/MainViewController.kt",
+              "required_patterns": [
+                "ComposeUIViewController",
+                "App\\("
+              ],
+              "forbidden_patterns": [
+                "WKWebView"
+              ]
+            },
+            {
+              "glob": "composeApp/src/jsMain/kotlin/com/yeobaek/memo/main.kt",
+              "required_patterns": [
+                "ComposeViewport",
+                "App\\("
+              ],
+              "forbidden_patterns": [
+                "iframe"
+              ]
+            },
+            {
+              "glob": "server/src/main/kotlin/com/yeobaek/memo/server/Application.kt",
+              "required_patterns": [
+                "embeddedServer",
+                "io.ktor"
+              ],
+              "forbidden_patterns": []
+            },
+            {
+              "glob": "server/build.gradle.kts",
+              "required_patterns": [
+                "ktor-server",
+                "exposed",
+                "flyway",
+                "postgresql"
+              ],
+              "forbidden_patterns": []
+            },
+            {
+              "glob": "server/**/*.py",
+              "required_patterns": [],
+              "forbidden_patterns": [
+                "(?s).+"
+              ]
+            }
+          ]
+        },
+        "proposed_change": {
+          "web_source_rule": {
+            "glob": "composeApp/src/jsMain/kotlin/com/yeobaek/memo/main.kt",
+            "required_patterns": [
+              "ComposeViewport",
+              "App\\("
+            ],
+            "forbidden_patterns": [
+              "iframe"
+            ]
+          },
+          "main_kotlin": "Keep the JS target and onWasmReady initialization. Call the actual ComposeViewport on an attached HTMLElement containing App(dependencies). Remove the legacy deprecation suppression.",
+          "index_html": "Replace the existing ComposeTarget canvas with a ComposeTarget div, preserving its full-viewport sizing and existing local service worker.",
+          "authority": "Publish this minimal entry-point revision through the official technical contract/approval path before applying it. No installed harness or approval ledger edits."
+        },
+        "preserved": [
+          "Android API26+, iOS16+, latest Chrome",
+          "KMP shared models and Compose common UI",
+          "Existing A list/detail design and memo features",
+          "JS target (no Wasm target migration)",
+          "SQLite/SQLDelight and IndexedDB/Web Locks persistence",
+          "Ktor/PostgreSQL/Exposed/Flyway/token workspace",
+          "Existing command argv, code ownership, old approvals and QA evidence",
+          "No public deployment or global installation"
+        ]
+      }
+    }
+  ],
+  "derived_items": [
+    {
+      "id": "IMPLEMENT-REQUEST",
+      "source": "DERIVED",
+      "anchor": "원본 요구와 기술 정책 대응; REQUEST",
+      "source_ids": [
+        "REQUEST"
+      ],
+      "expected": {
+        "memo_app": true,
+        "exclude_previous_branches_and_work": true
+      },
+      "excluded": false
+    },
+    {
+      "id": "IMPLEMENT-PLATFORMS",
+      "source": "DERIVED-REPAIR",
+      "anchor": "PLATFORMS",
+      "source_ids": [
+        "PLATFORMS"
+      ],
+      "expected": {
+        "targets": [
+          "android",
+          "ios",
+          "web"
+        ],
+        "common_logic": "KMP",
+        "common_ui": "Compose Multiplatform",
+        "server": "Ktor",
+        "support_scope": {
+          "android_min_api": 26,
+          "ios_min_major": 16,
+          "web_desktop": "current Chrome",
+          "web_mobile": "current Chrome"
+        }
+      },
+      "excluded": false
+    },
+    {
+      "id": "IMPLEMENT-POLICY",
+      "source": "DERIVED-POLICY",
+      "anchor": "기획 검토 항목; 화면과 동작; AC-06; AC-11",
+      "source_ids": [
+        "POLICY"
+      ],
+      "expected": {
+        "features": [
+          "create",
+          "edit",
+          "delete",
+          "search",
+          "autosave",
+          "offline_edits",
+          "sync"
+        ],
+        "workspace": "personal private token workspace",
+        "conflict": "preserve both contents using conflict/recovery copies",
+        "server_database": "PostgreSQL + Exposed SQL DSL(JDBC) + Flyway",
+        "client_database": "SQLite + SQLDelight",
+        "web_persistence": "separately verify persistent web storage; in-memory alone is insufficient",
+        "public_deployment": false,
+        "storage_flow": {
+          "reference": {
+            "path": "docs/memo/requirements.md",
+            "anchor": "화면과 동작; AC-06; AC-11",
+            "sha256": "d5d84c0befcebe2ef619a28c7d0cc4f1457d67364b51a65c77e3069da26e89e9"
+          },
+          "save_order": "입력을 먼저 기기에 저장하고 서버로 전송한다.",
+          "server_failure": "서버 오류가 나도 기기에 저장된 초안을 유지한다.",
+          "local_write_failure": {
+            "message": "기기에 저장하지 못했습니다",
+            "retain_latest_input_in_current_process": true,
+            "offer_retry": true,
+            "offer_text_copy": true,
+            "mark_saved": false,
+            "send_to_server": false,
+            "navigation": "화면 내 메모 전환·뒤로 이동은 미저장 경고와 함께 유지/다시 저장/버리고 이동 중 선택하게 한다.",
+            "recovery": "재시도 성공 후에만 영속 저장 완료와 동기화 대기로 전환한다.",
+            "browser_exit": "브라우저 닫기에는 지원되는 이탈 경고를 사용한다.",
+            "limitation": "운영체제 강제 종료·탭 강제 종료·장치 전원 차단 시 DB에 기록되지 않은 입력의 복구는 보장할 수 없으며, 이 한계를 오류 안내에 명시한다."
+          }
+        }
+      },
+      "excluded": false
+    },
+    {
+      "id": "IMPLEMENT-DESIGN",
+      "source": "DERIVED-REPAIR",
+      "anchor": "DESIGN",
+      "source_ids": [
+        "DESIGN"
+      ],
+      "expected": {
+        "direction": "A",
+        "list_role": "find and select",
+        "detail_role": "read full content and edit",
+        "expand_full_body_in_list": false,
+        "list_feedback": {
+          "title_wrap_without_ellipsis": true,
+          "wrap_unbroken_titles": true,
+          "body_preview_max_lines": 2,
+          "independent_list_editor_scroll": true,
+          "search_and_count_outside_scroll": true,
+          "initial_visible_count": 20,
+          "load_more_count": 20,
+          "search_all_stored_notes": true,
+          "search_change_resets_visible_count": 20,
+          "distinguish_result_and_visible_counts": true,
+          "preserve_list_scroll_when_possible": true,
+          "new_note_scrolls_list_top": true
+        }
+      },
+      "excluded": false
+    },
+    {
+      "id": "IMPLEMENT-HARNESS",
+      "source": "DERIVED",
+      "anchor": "원본 요구와 기술 정책 대응; HARNESS",
+      "source_ids": [
+        "HARNESS"
+      ],
+      "expected": {
+        "version": "0.4.6",
+        "installed_commit": "61ee78de586980b084e5aa178a132002002e4fb2"
+      },
+      "excluded": false
+    },
+    {
+      "id": "IMPLEMENT-TECHNOLOGY",
+      "source": "DERIVED-REPAIR",
+      "anchor": "TECHNOLOGY",
+      "source_ids": [
+        "TECHNOLOGY"
+      ],
+      "expected": {
+        "development_constraints": {
+          "settings": {
+            "implementation_targets": [
+              "android",
+              "ios",
+              "web"
+            ],
+            "ui_technology": "Kotlin Multiplatform + shared Compose Multiplatform UI",
+            "database": {
+              "engine": "PostgreSQL + Exposed SQL DSL(JDBC) + Flyway; SQLite + SQLDelight; web SQLite image persisted in IndexedDB",
+              "location": "server PostgreSQL; Android/iOS app-private SQLite; web origin-scoped IndexedDB",
+              "role": "server authoritative synchronized state; client durable cache and pending local edits"
+            },
+            "server_mode": "new",
+            "code_ownership": {
+              "kmp": [
+                "composeApp",
+                "shared"
+              ],
+              "android": [
+                "androidApp"
+              ],
+              "ios": [
+                "iosApp"
+              ],
+              "server": [
+                "server"
+              ],
+              "integration": [
+                "settings.gradle.kts",
+                "build.gradle.kts",
+                "gradle.properties",
+                "gradlew",
+                "gradlew.bat",
+                "gradle",
+                "tools",
+                "qa-tools",
+                "compose.yaml",
+                ".gitignore"
+              ]
+            }
+          },
+          "ui_sharing": "shared",
+          "ui_owners": {
+            "composeApp/src/commonMain": "kmp"
+          },
+          "platform_entrypoints": {
+            "android": [
+              "androidApp/src/main/kotlin/com/yeobaek/memo/MainActivity.kt"
+            ],
+            "ios": [
+              "composeApp/src/iosMain/kotlin/com/yeobaek/memo/MainViewController.kt",
+              "iosApp/iosApp/YeobaekApp.swift"
+            ],
+            "web": [
+              "composeApp/src/jsMain/kotlin/com/yeobaek/memo/main.kt"
+            ]
+          },
+          "target_commands": {
+            "android": [
+              [
+                "rtk",
+                "proxy",
+                "sh",
+                "gradlew",
+                ":androidApp:assembleDebug",
+                ":composeApp:testDebugUnitTest"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "python3",
+                "tools/dev.py",
+                "android-smoke"
+              ]
+            ],
+            "ios": [
+              [
+                "rtk",
+                "proxy",
+                "sh",
+                "gradlew",
+                ":composeApp:iosSimulatorArm64Test"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "xcodebuild",
+                "-project",
+                "iosApp/iosApp.xcodeproj",
+                "-scheme",
+                "iosApp",
+                "-sdk",
+                "iphonesimulator",
+                "-configuration",
+                "Debug",
+                "-destination",
+                "generic/platform=iOS Simulator",
+                "CODE_SIGNING_ALLOWED=NO",
+                "build"
+              ]
+            ],
+            "web": [
+              [
+                "rtk",
+                "proxy",
+                "python3",
+                "tools/dev.py",
+                "bootstrap"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "sh",
+                "gradlew",
+                ":composeApp:jsBrowserDevelopmentExecutableDistribution",
+                ":server:test"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "node",
+                "qa-tools/browser-check.mjs",
+                "--prototype"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "node",
+                "qa-tools/browser-check.mjs",
+                "--product"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "python3",
+                "tools/dev.py",
+                "integration-smoke"
+              ],
+              [
+                "rtk",
+                "proxy",
+                "open",
+                "docs/memo/prototype/index.html"
+              ]
+            ]
+          },
+          "source_rules": [
+            {
+              "glob": "composeApp/src/commonMain/kotlin/com/yeobaek/memo/App.kt",
+              "required_patterns": [
+                "@Composable",
+                "fun App\\("
+              ],
+              "forbidden_patterns": [
+                "WebView"
+              ]
+            },
+            {
+              "glob": "androidApp/src/main/kotlin/com/yeobaek/memo/MainActivity.kt",
+              "required_patterns": [
+                "setContent",
+                "App\\("
+              ],
+              "forbidden_patterns": [
+                "WebView"
+              ]
+            },
+            {
+              "glob": "composeApp/src/iosMain/kotlin/com/yeobaek/memo/MainViewController.kt",
+              "required_patterns": [
+                "ComposeUIViewController",
+                "App\\("
+              ],
+              "forbidden_patterns": [
+                "WKWebView"
+              ]
+            },
+            {
+              "glob": "composeApp/src/jsMain/kotlin/com/yeobaek/memo/main.kt",
+              "required_patterns": [
+                "ComposeViewport",
+                "App\\("
+              ],
+              "forbidden_patterns": [
+                "iframe"
+              ]
+            },
+            {
+              "glob": "server/src/main/kotlin/com/yeobaek/memo/server/Application.kt",
+              "required_patterns": [
+                "embeddedServer",
+                "io.ktor"
+              ],
+              "forbidden_patterns": []
+            },
+            {
+              "glob": "server/build.gradle.kts",
+              "required_patterns": [
+                "ktor-server",
+                "exposed",
+                "flyway",
+                "postgresql"
+              ],
+              "forbidden_patterns": []
+            },
+            {
+              "glob": "server/**/*.py",
+              "required_patterns": [],
+              "forbidden_patterns": [
+                "(?s).+"
+              ]
+            }
+          ]
+        },
+        "proposed_change": {
+          "web_source_rule": {
+            "glob": "composeApp/src/jsMain/kotlin/com/yeobaek/memo/main.kt",
+            "required_patterns": [
+              "ComposeViewport",
+              "App\\("
+            ],
+            "forbidden_patterns": [
+              "iframe"
+            ]
+          },
+          "main_kotlin": "Keep the JS target and onWasmReady initialization. Call the actual ComposeViewport on an attached HTMLElement containing App(dependencies). Remove the legacy deprecation suppression.",
+          "index_html": "Replace the existing ComposeTarget canvas with a ComposeTarget div, preserving its full-viewport sizing and existing local service worker.",
+          "authority": "Publish this minimal entry-point revision through the official technical contract/approval path before applying it. No installed harness or approval ledger edits."
+        },
+        "preserved": [
+          "Android API26+, iOS16+, latest Chrome",
+          "KMP shared models and Compose common UI",
+          "Existing A list/detail design and memo features",
+          "JS target (no Wasm target migration)",
+          "SQLite/SQLDelight and IndexedDB/Web Locks persistence",
+          "Ktor/PostgreSQL/Exposed/Flyway/token workspace",
+          "Existing command argv, code ownership, old approvals and QA evidence",
+          "No public deployment or global installation"
+        ]
+      },
+      "excluded": false
+    }
+  ],
+  "decisions": [],
+  "human_authorization": {
+    "question_id": "MEMO-STORAGE-POLICY-TRACE-REPAIR",
+    "task_id": "MEMO-TECH-PREP"
+  }
+}

@@ -1,0 +1,18 @@
+
+/.harness/
+/.kmp-agent/releases/
+/verification/
+
+# Reproducible dependency caches and generated build output.
+/.gradle/
+/.kotlin/
+/tools/.runtime/
+/qa-tools/node_modules/
+/build/
+/shared/build/
+/composeApp/build/
+/androidApp/build/
+/server/build/
+/iosApp/build/
+/iosApp/iosApp.xcodeproj/xcuserdata/
+/iosApp/iosApp.xcodeproj/project.xcworkspace/xcuserdata/

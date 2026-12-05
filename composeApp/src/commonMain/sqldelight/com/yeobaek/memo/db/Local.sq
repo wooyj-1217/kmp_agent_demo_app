@@ -1,0 +1,59 @@
+import kotlin.Boolean;
+
+CREATE TABLE local_note (
+  id TEXT NOT NULL PRIMARY KEY,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  remote_revision INTEGER NOT NULL,
+  deleted INTEGER AS Boolean NOT NULL,
+  updated_at TEXT NOT NULL,
+  conflict_of TEXT,
+  local_version INTEGER NOT NULL,
+  dirty INTEGER AS Boolean NOT NULL,
+  server_snapshot TEXT
+);
+
+CREATE TABLE pending_mutation (
+  op_id TEXT NOT NULL PRIMARY KEY,
+  note_id TEXT NOT NULL REFERENCES local_note(id),
+  base_revision INTEGER NOT NULL,
+  action TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  local_version INTEGER NOT NULL,
+  sequence_number INTEGER NOT NULL UNIQUE,
+  attempted INTEGER AS Boolean NOT NULL
+);
+
+CREATE TABLE sync_meta (
+  singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
+  cursor INTEGER NOT NULL,
+  next_sequence INTEGER NOT NULL,
+  generation INTEGER NOT NULL DEFAULT 0
+);
+
+INSERT INTO sync_meta (singleton, cursor, next_sequence, generation) VALUES (1, 0, 1, 0);
+
+listNotes:
+SELECT * FROM local_note;
+
+listPending:
+SELECT * FROM pending_mutation ORDER BY sequence_number;
+
+selectMeta:
+SELECT * FROM sync_meta WHERE singleton = 1;
+
+putNote:
+INSERT OR REPLACE INTO local_note VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+putPending:
+INSERT OR REPLACE INTO pending_mutation VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+removeNote:
+DELETE FROM local_note WHERE id = ?;
+
+removePending:
+DELETE FROM pending_mutation WHERE op_id = ?;
+
+updateMeta:
+UPDATE sync_meta SET cursor = ?, next_sequence = ?, generation = ? WHERE singleton = 1;

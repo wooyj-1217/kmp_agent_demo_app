@@ -1,0 +1,361 @@
+{
+  "schema_version": 1,
+  "plan_version": "memo-T2-storage-trace-protected-preparation-v1",
+  "checks": [
+    {
+      "id": "project-local-bootstrap",
+      "criterion_id": "I1",
+      "platform": "common",
+      "kind": "lint",
+      "required": true,
+      "command": [
+        "rtk",
+        "proxy",
+        "python3",
+        "tools/dev.py",
+        "bootstrap"
+      ],
+      "expected": "Project-local prerequisites prepared; this is infrastructure only, not product acceptance",
+      "expected_tests": [],
+      "results": []
+    },
+    {
+      "id": "android-build-common28",
+      "criterion_id": "I1",
+      "platform": "android",
+      "kind": "test",
+      "required": true,
+      "command": [
+        "rtk",
+        "proxy",
+        "sh",
+        "gradlew",
+        ":androidApp:assembleDebug",
+        ":composeApp:testDebugUnitTest"
+      ],
+      "expected": "Fresh Android build and all 28 common/client SQLite scenarios pass, with no required skip",
+      "expected_tests": [
+        "com.yeobaek.memo.SqlClientStoreTest.reopenPreservesUnicodeAndTheUncertainOutboxPayload",
+        "com.yeobaek.memo.SqlClientStoreTest.fileUpgradePreservesDirtyStateAfterReopen",
+        "com.yeobaek.memo.SqlClientStoreTest.versionOneUpgradePreservesDirtyContentAndOperationIdentity",
+        "com.yeobaek.memo.SqlClientStoreTest.sqliteFailureRollsBackNoteOutboxAndCursorTogether",
+        "com.yeobaek.memo.SqlClientStoreTest.failedFileUpgradeKeepsV1AndCanRetry",
+        "com.yeobaek.memo.ClientSyncTest.pullDoesNotSilentlyAdvanceTheBaseOfAnUnsentEdit",
+        "com.yeobaek.memo.ClientSyncTest.retryReceiptCanStillPointToTheSameConflictCopy",
+        "com.yeobaek.memo.ClientSyncTest.uncertainOperationIsImmutableWhileLaterTypingIsCoalesced",
+        "com.yeobaek.memo.ClientSyncTest.deletingDuringAnUpsertKeepsTheQueuedDeleteOnTheConflictCopy",
+        "com.yeobaek.memo.ClientSyncTest.cancellingAnInFlightRequestKeepsTheSamePayloadForRetry",
+        "com.yeobaek.memo.ClientSyncTest.newEmptyDraftAndNeverSentDeletionLeaveNoOutbox",
+        "com.yeobaek.memo.ClientSyncTest.editingDuringADeleteRetainsTheNewTextAboveTheAcknowledgedTombstone",
+        "com.yeobaek.memo.ClientSyncTest.realCoordinatorAllowsSaveWhileNetworkIsWaiting",
+        "com.yeobaek.memo.ClientSyncTest.appliedReceiptRebasesLaterTypingWithoutClearingIt",
+        "com.yeobaek.memo.ClientSyncTest.conflictKeepsRemoteOriginalAndMovesLaterTypingToCopy",
+        "com.yeobaek.memo.ClientSyncTest.anAckWhoseDurableCommitFailsRetriesTheSameOperationPayload",
+        "com.yeobaek.memo.ClientSyncTest.failedDurableSaveIsNeverVisibleToSync",
+        "com.yeobaek.memo.NoteRulesTest.approvedSearchExamplesIncludeTrimCaseBodyAndEmptyReset",
+        "com.yeobaek.memo.NoteRulesTest.emptyDraftsDoNotCreateNotes",
+        "com.yeobaek.memo.NoteRulesTest.searchesBeyondTheFirstPageAndPreservesUnicode",
+        "com.yeobaek.memo.NoteRulesTest.tombstonesAreHiddenAndEqualTimesHaveStableOrder",
+        "com.yeobaek.memo.NoteRulesTest.variableUtcFractionsKeepChronologicalOrder",
+        "com.yeobaek.memo.NoteRulesTest.revisionsAndTombstonesDetermineCopies",
+        "com.yeobaek.memo.AppModelNavigationTest.failedSaveKeepsDraftCopyAndNavigationUntilRetry",
+        "com.yeobaek.memo.AppModelNavigationTest.keepEditingRestartsThePausedAutosaveTimer",
+        "com.yeobaek.memo.AppModelNavigationTest.discardWhileNavigationDialogIsOpenDoesNotSaveThePausedDraft",
+        "com.yeobaek.memo.AppModelNavigationTest.aWriteAlreadyInFlightFinishesBeforeNavigationCanDiscard",
+        "com.yeobaek.memo.AppModelNavigationTest.saveAndNavigateLeavesOnlyAfterSuccessfulRetry"
+      ],
+      "results": [
+        {
+          "path": "composeApp/build/test-results/testDebugUnitTest/TEST-com.yeobaek.memo.SqlClientStoreTest.xml",
+          "format": "junit"
+        },
+        {
+          "path": "composeApp/build/test-results/testDebugUnitTest/TEST-com.yeobaek.memo.ClientSyncTest.xml",
+          "format": "junit"
+        },
+        {
+          "path": "composeApp/build/test-results/testDebugUnitTest/TEST-com.yeobaek.memo.NoteRulesTest.xml",
+          "format": "junit"
+        },
+        {
+          "path": "composeApp/build/test-results/testDebugUnitTest/TEST-com.yeobaek.memo.AppModelNavigationTest.xml",
+          "format": "junit"
+        }
+      ]
+    },
+    {
+      "id": "ios-common23",
+      "criterion_id": "I1",
+      "platform": "ios",
+      "kind": "test",
+      "required": true,
+      "command": [
+        "rtk",
+        "proxy",
+        "sh",
+        "gradlew",
+        ":composeApp:iosSimulatorArm64Test"
+      ],
+      "expected": "Fresh iOS common scenarios pass; no minimum-iOS claim",
+      "expected_tests": [
+        "com.yeobaek.memo.NoteRulesTest.searchesBeyondTheFirstPageAndPreservesUnicode[iosSimulatorArm64]",
+        "com.yeobaek.memo.NoteRulesTest.approvedSearchExamplesIncludeTrimCaseBodyAndEmptyReset[iosSimulatorArm64]",
+        "com.yeobaek.memo.NoteRulesTest.tombstonesAreHiddenAndEqualTimesHaveStableOrder[iosSimulatorArm64]",
+        "com.yeobaek.memo.NoteRulesTest.emptyDraftsDoNotCreateNotes[iosSimulatorArm64]",
+        "com.yeobaek.memo.NoteRulesTest.revisionsAndTombstonesDetermineCopies[iosSimulatorArm64]",
+        "com.yeobaek.memo.NoteRulesTest.variableUtcFractionsKeepChronologicalOrder[iosSimulatorArm64]",
+        "com.yeobaek.memo.AppModelNavigationTest.discardWhileNavigationDialogIsOpenDoesNotSaveThePausedDraft[iosSimulatorArm64]",
+        "com.yeobaek.memo.AppModelNavigationTest.keepEditingRestartsThePausedAutosaveTimer[iosSimulatorArm64]",
+        "com.yeobaek.memo.AppModelNavigationTest.aWriteAlreadyInFlightFinishesBeforeNavigationCanDiscard[iosSimulatorArm64]",
+        "com.yeobaek.memo.AppModelNavigationTest.failedSaveKeepsDraftCopyAndNavigationUntilRetry[iosSimulatorArm64]",
+        "com.yeobaek.memo.AppModelNavigationTest.saveAndNavigateLeavesOnlyAfterSuccessfulRetry[iosSimulatorArm64]",
+        "com.yeobaek.memo.ClientSyncTest.newEmptyDraftAndNeverSentDeletionLeaveNoOutbox[iosSimulatorArm64]",
+        "com.yeobaek.memo.ClientSyncTest.uncertainOperationIsImmutableWhileLaterTypingIsCoalesced[iosSimulatorArm64]",
+        "com.yeobaek.memo.ClientSyncTest.appliedReceiptRebasesLaterTypingWithoutClearingIt[iosSimulatorArm64]",
+        "com.yeobaek.memo.ClientSyncTest.conflictKeepsRemoteOriginalAndMovesLaterTypingToCopy[iosSimulatorArm64]",
+        "com.yeobaek.memo.ClientSyncTest.pullDoesNotSilentlyAdvanceTheBaseOfAnUnsentEdit[iosSimulatorArm64]",
+        "com.yeobaek.memo.ClientSyncTest.retryReceiptCanStillPointToTheSameConflictCopy[iosSimulatorArm64]",
+        "com.yeobaek.memo.ClientSyncTest.failedDurableSaveIsNeverVisibleToSync[iosSimulatorArm64]",
+        "com.yeobaek.memo.ClientSyncTest.realCoordinatorAllowsSaveWhileNetworkIsWaiting[iosSimulatorArm64]",
+        "com.yeobaek.memo.ClientSyncTest.deletingDuringAnUpsertKeepsTheQueuedDeleteOnTheConflictCopy[iosSimulatorArm64]",
+        "com.yeobaek.memo.ClientSyncTest.editingDuringADeleteRetainsTheNewTextAboveTheAcknowledgedTombstone[iosSimulatorArm64]",
+        "com.yeobaek.memo.ClientSyncTest.anAckWhoseDurableCommitFailsRetriesTheSameOperationPayload[iosSimulatorArm64]",
+        "com.yeobaek.memo.ClientSyncTest.cancellingAnInFlightRequestKeepsTheSamePayloadForRetry[iosSimulatorArm64]"
+      ],
+      "results": [
+        {
+          "path": "composeApp/build/test-results/iosSimulatorArm64Test/TEST-com.yeobaek.memo.NoteRulesTest.xml",
+          "format": "junit"
+        },
+        {
+          "path": "composeApp/build/test-results/iosSimulatorArm64Test/TEST-com.yeobaek.memo.AppModelNavigationTest.xml",
+          "format": "junit"
+        },
+        {
+          "path": "composeApp/build/test-results/iosSimulatorArm64Test/TEST-com.yeobaek.memo.ClientSyncTest.xml",
+          "format": "junit"
+        }
+      ]
+    },
+    {
+      "id": "ios-generic-simulator-build",
+      "criterion_id": "I1",
+      "platform": "ios",
+      "kind": "build",
+      "required": true,
+      "command": [
+        "rtk",
+        "proxy",
+        "xcodebuild",
+        "-project",
+        "iosApp/iosApp.xcodeproj",
+        "-scheme",
+        "iosApp",
+        "-sdk",
+        "iphonesimulator",
+        "-configuration",
+        "Debug",
+        "-destination",
+        "generic/platform=iOS Simulator",
+        "CODE_SIGNING_ALLOWED=NO",
+        "build"
+      ],
+      "expected": "Approved generic simulator build succeeds; not UI or iOS16 compatibility",
+      "expected_tests": [],
+      "results": []
+    },
+    {
+      "id": "server-real-pg5",
+      "criterion_id": "I1",
+      "platform": "server",
+      "kind": "api",
+      "required": true,
+      "command": [
+        "rtk",
+        "proxy",
+        "sh",
+        "gradlew",
+        ":composeApp:jsBrowserDevelopmentExecutableDistribution",
+        ":server:test"
+      ],
+      "expected": "Fresh actual PostgreSQL scenarios and web distribution; no absent fixture skip",
+      "expected_tests": [
+        "com.yeobaek.memo.server.SyncDatabaseTest.concurrentCreatesHaveCommitOrderedCursorsAndOneConflictCopy()",
+        "com.yeobaek.memo.server.SyncDatabaseTest.authenticationAndBodyLimitsProtectTheRealDatabase()",
+        "com.yeobaek.memo.server.SyncDatabaseTest.identicalRetryIsIdempotentAndChangedPayloadIsRejected()",
+        "com.yeobaek.memo.server.SyncDatabaseTest.deleteEditConflictAndLateEditKeepBothContents()",
+        "com.yeobaek.memo.server.SyncDatabaseTest.sharedWireContractPreservesKoreanEmojiAndLongRevision()"
+      ],
+      "results": [
+        {
+          "path": "server/build/test-results/test/TEST-com.yeobaek.memo.server.SyncDatabaseTest.xml",
+          "format": "junit"
+        }
+      ]
+    },
+    {
+      "id": "android-local-ui-driver",
+      "criterion_id": "I1",
+      "platform": "android",
+      "kind": "ui",
+      "required": true,
+      "command": [
+        "rtk",
+        "proxy",
+        "python3",
+        "tools/dev.py",
+        "android-smoke"
+      ],
+      "expected": "Actual owned Android driver upgrade and local UI on selected environment",
+      "expected_tests": [
+        "actualDriverPreservesDirtyDatabaseAcrossFailedAndSuccessfulUpgrade",
+        "createUnicodeMemo",
+        "reopenCancelAndDelete",
+        "ownedResourceCleanup",
+        "invocationCompleted"
+      ],
+      "results": [
+        {
+          "path": "verification/protected-results/android-local.xml",
+          "format": "junit"
+        }
+      ]
+    },
+    {
+      "id": "desktop-web20",
+      "criterion_id": "I1",
+      "platform": "web",
+      "kind": "ui",
+      "required": true,
+      "command": [
+        "rtk",
+        "proxy",
+        "node",
+        "qa-tools/browser-check.mjs",
+        "--product"
+      ],
+      "expected": "Twenty exact desktop product journeys plus completed owned cleanup; latest mobile is separate",
+      "expected_tests": [
+        "initial SQLite schema available",
+        "actual web migration failure preserves legacy dirty DB and repaired upgrade preserves operation identity",
+        "same profile two tabs serialize queued writes and preserve both edits after reload",
+        "Korean/emoji UI edit and SQLite commit",
+        "empty-list guidance leads through New memo to a durable editable note",
+        "modal hides background accessibility and Tab/Escape dismissal restores editable main tree",
+        "IndexedDB commit abort preserves original, input copy, leave cancellation and retry/reload",
+        "page reload persistence",
+        "browser process restart persistence",
+        "delete cancelled and same note remains editable",
+        "delete confirmed",
+        "isolated API auth/idempotency/payload mismatch",
+        "zero-result guidance and Clear search restore the stored list",
+        "search selects a seeded note from 120 stored notes",
+        "two independent browser profiles synchronize edits both ways",
+        "completed synchronization is visible in the list status",
+        "offline retention guidance and Retry show progress then synchronized recovery",
+        "offline edit, offline reload and reconnect preserve the same note",
+        "simultaneous edits preserve original/copy without retry duplicates",
+        "confirmed deletion synchronizes a tombstone",
+        "ownedResourceCleanup",
+        "invocationCompleted"
+      ],
+      "results": [
+        {
+          "path": "verification/protected-results/web.xml",
+          "format": "junit"
+        }
+      ]
+    },
+    {
+      "id": "android-native-seven",
+      "criterion_id": "I1",
+      "platform": "android",
+      "kind": "ui",
+      "required": true,
+      "command": [
+        "rtk",
+        "proxy",
+        "python3",
+        "tools/dev.py",
+        "integration-smoke"
+      ],
+      "expected": "Seven actual Android instrumentation methods with host server observations and cleanup",
+      "expected_tests": [
+        "actualDriverPreservesDirtyDatabaseAcrossFailedAndSuccessfulUpgrade",
+        "createUnicodeMemo",
+        "reopenCancelAndDelete",
+        "connectAndCreateSyncedMemo",
+        "reopenAndUploadWithoutConnecting",
+        "sqliteFailureKeepsInputCopyAndLeaveCancelUntilRetry",
+        "recoveredInputSurvivesRestartAndDeleteSyncs",
+        "ownedResourceCleanup",
+        "invocationCompleted"
+      ],
+      "results": [
+        {
+          "path": "verification/protected-results/android.xml",
+          "format": "junit"
+        }
+      ]
+    },
+    {
+      "id": "android-api26-seven",
+      "criterion_id": "I1",
+      "platform": "android",
+      "kind": "ui",
+      "required": true,
+      "command": [
+        "rtk",
+        "proxy",
+        "python3",
+        "tools/dev.py",
+        "integration-smoke"
+      ],
+      "expected": "All seven actual methods execute on exact Android API26; missing image or skip is not PASS",
+      "expected_tests": [
+        "actualDriverPreservesDirtyDatabaseAcrossFailedAndSuccessfulUpgrade",
+        "createUnicodeMemo",
+        "reopenCancelAndDelete",
+        "connectAndCreateSyncedMemo",
+        "reopenAndUploadWithoutConnecting",
+        "sqliteFailureKeepsInputCopyAndLeaveCancelUntilRetry",
+        "recoveredInputSurvivesRestartAndDeleteSyncs",
+        "ownedResourceCleanup",
+        "invocationCompleted"
+      ],
+      "results": [
+        {
+          "path": "verification/protected-results/android-api26.xml",
+          "format": "junit"
+        }
+      ]
+    },
+    {
+      "id": "ios-native-two",
+      "criterion_id": "I1",
+      "platform": "ios",
+      "kind": "ui",
+      "required": true,
+      "command": [
+        "rtk",
+        "proxy",
+        "python3",
+        "tools/dev.py",
+        "integration-smoke"
+      ],
+      "expected": "Both actual XCUITests including host migration/server/Keychain/storage observations and cleanup",
+      "expected_tests": [
+        "testUnicodePersistenceAndDelete",
+        "testServerVaultAndStorageRecovery",
+        "ownedResourceCleanup",
+        "invocationCompleted"
+      ],
+      "results": [
+        {
+          "path": "verification/protected-results/ios.xml",
+          "format": "junit"
+        }
+      ]
+    }
+  ]
+}
